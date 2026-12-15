@@ -1,4 +1,7 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class LevelManager : MonoBehaviour
 {
@@ -11,6 +14,8 @@ public class LevelManager : MonoBehaviour
 
     private int remainingEnemies;
     private bool keySpawned;
+    private bool playerDying;
+    private bool levelComplete;
 
     private void Awake()
     {
@@ -24,6 +29,7 @@ public class LevelManager : MonoBehaviour
 
     public void OnEnemyDefeated(Vector3 enemyPosition)
     {
+        if (playerDying || levelComplete) return;
         remainingEnemies--;
 
         if (remainingEnemies <= 0 && !keySpawned && keyPrefab != null)
@@ -35,6 +41,41 @@ public class LevelManager : MonoBehaviour
 
     public void CollectKey()
     {
+        if (playerDying || levelComplete) return;
         hasKey = true;
+    }
+
+    public bool IsPlayerUnavailable()
+    {
+        return playerDying || levelComplete;
+    }
+
+    public bool CanOpenDoor()
+    {
+        return !playerDying && !levelComplete;
+    }
+
+    public void PlayerDied(PlayerCollision player)
+    {
+        if (playerDying || levelComplete) return;
+
+        playerDying = true;
+        StartCoroutine(PlayDeathAndReload(player));
+    }
+
+    public bool CompleteLevel()
+    {
+        if (playerDying || levelComplete) return false;
+
+        levelComplete = true;
+        return true;
+    }
+
+    private IEnumerator PlayDeathAndReload(PlayerCollision player)
+    {
+        player.PlayDeathEffect();
+        float clipLength = SFXPlayer.Instance != null ? SFXPlayer.Instance.PlayPlayerDeath() : 0f;
+        yield return new WaitForSecondsRealtime(clipLength);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

@@ -22,8 +22,11 @@ public class KeyItem : MonoBehaviour
     private void OnTriggerStay2D(Collider2D other)
     {
         if (!canPickUp || collected || !other.CompareTag("Player")) return;
+        if (LevelManager.Instance != null && LevelManager.Instance.IsPlayerUnavailable()) return;
 
         collected = true;
+        if (SFXPlayer.Instance != null) SFXPlayer.Instance.PlayKeyPickup();
+
         if (LevelManager.Instance != null)
         {
             LevelManager.Instance.CollectKey();

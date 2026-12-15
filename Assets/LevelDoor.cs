@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,21 +12,33 @@ public class LevelDoor : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (opened || !other.CompareTag("Player")) return;
+        if (LevelManager.Instance == null || !LevelManager.Instance.CanOpenDoor()) return;
 
-        if (LevelManager.Instance == null || !LevelManager.Instance.hasKey)
+        if (!LevelManager.Instance.hasKey)
         {
             Debug.Log("Pintu terkunci! Kalahkan semua musuh dan ambil Key terlebih dahulu.");
             return;
         }
 
+        if (!LevelManager.Instance.CompleteLevel()) return;
         opened = true;
 
         if (victoryPanel != null)
         {
+            if (BGMPlayer.Instance != null) BGMPlayer.Instance.StopMusic();
+            if (SFXPlayer.Instance != null) SFXPlayer.Instance.PlayVictory();
             victoryPanel.SetActive(true);
             Time.timeScale = 0f;
             return;
         }
+
+        StartCoroutine(OpenDoorAndLoadNextScene());
+    }
+
+    private IEnumerator OpenDoorAndLoadNextScene()
+    {
+        float delay = SFXPlayer.Instance != null ? SFXPlayer.Instance.PlayDoorOpen() : 0f;
+        yield return new WaitForSecondsRealtime(delay);
 
         int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
         if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
@@ -41,7 +54,8 @@ public class LevelDoor : MonoBehaviour
     public void RestartFromFirstLevel()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(0);
+        if (BGMPlayer.Instance != null) BGMPlayer.Instance.PlayMusic();
+        SceneManager.LoadScene("SampleScene");
     }
 
     public void QuitGame()

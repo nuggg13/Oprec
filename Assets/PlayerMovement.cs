@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
         if (context.performed && IsGrounded())
         {
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+            if (SFXPlayer.Instance != null) SFXPlayer.Instance.PlayJump();
         }
     }
 

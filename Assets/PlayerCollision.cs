@@ -1,12 +1,11 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 
 public class PlayerCollision : MonoBehaviour
 {
     public Rigidbody2D rb;
     public float bounceForce = 8f;
-
-    private bool isDead;
+    public float deathBounceForce = 4f;
 
     private void Awake()
     {
@@ -15,7 +14,7 @@ public class PlayerCollision : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isDead || !collision.gameObject.CompareTag("Enemy")) return;
+        if ((LevelManager.Instance != null && LevelManager.Instance.IsPlayerUnavailable()) || !collision.gameObject.CompareTag("Enemy")) return;
 
         bool hitFromTop = false;
         foreach (ContactPoint2D contact in collision.contacts)
@@ -39,11 +38,31 @@ public class PlayerCollision : MonoBehaviour
             {
                 Destroy(collision.gameObject);
             }
+
+            if (SFXPlayer.Instance != null) SFXPlayer.Instance.PlayEnemyDefeat();
         }
-        else
+        else if (LevelManager.Instance != null)
         {
-            isDead = true;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            LevelManager.Instance.PlayerDied(this);
         }
+    }
+
+    public void PlayDeathEffect()
+    {
+        PlayerInput playerInput = GetComponent<PlayerInput>();
+        if (playerInput != null) playerInput.enabled = false;
+
+        PlayerMovement movement = GetComponent<PlayerMovement>();
+        if (movement != null) movement.enabled = false;
+
+        foreach (Collider2D playerCollider in GetComponentsInChildren<Collider2D>(true))
+        {
+            playerCollider.enabled = false;
+        }
+
+        if (rb != null) rb.velocity = new Vector2(0f, deathBounceForce);
+
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null) spriteRenderer.color = Color.red;
     }
 }
