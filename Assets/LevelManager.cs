@@ -76,6 +76,7 @@ public class LevelManager : MonoBehaviour
         player.PlayDeathEffect();
         float clipLength = SFXPlayer.Instance != null ? SFXPlayer.Instance.PlayPlayerDeath() : 0f;
         yield return new WaitForSecondsRealtime(clipLength);
+        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

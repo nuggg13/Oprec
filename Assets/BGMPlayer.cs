@@ -24,6 +24,7 @@ public class BGMPlayer : MonoBehaviour
         audioSource.playOnAwake = false;
         audioSource.loop = true;
         audioSource.spatialBlend = 0f;
+        audioSource.volume = PlayerPrefs.GetFloat("BgmVolume", 1f);
         audioSource.clip = musicClip;
 
         PlayMusic();
@@ -44,6 +45,12 @@ public class BGMPlayer : MonoBehaviour
         {
             audioSource.Stop();
         }
+    }
+
+    public void SetVolume(float volume)
+    {
+        audioSource.volume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("BgmVolume", audioSource.volume);
     }
 
     private void OnDestroy()

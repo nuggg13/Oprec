@@ -9,6 +9,7 @@ public class MainMenuController : MonoBehaviour
 
     private void Awake()
     {
+        Time.timeScale = 1f;
         ShowPanel(mainPanel);
     }
 
@@ -34,6 +35,7 @@ public class MainMenuController : MonoBehaviour
 
     public void StartGame()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene("SampleScene");
     }
 

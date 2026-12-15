@@ -43,6 +43,7 @@ public class LevelDoor : MonoBehaviour
         int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
         if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
         {
+            Time.timeScale = 1f;
             SceneManager.LoadScene(nextSceneIndex);
         }
         else

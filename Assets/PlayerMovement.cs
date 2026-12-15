@@ -35,7 +35,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void Jump(InputAction.CallbackContext context)
     {
-        if (context.performed && IsGrounded())
+        if (context.performed && Time.timeScale > 0f && IsGrounded())
         {
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
             if (SFXPlayer.Instance != null) SFXPlayer.Instance.PlayJump();

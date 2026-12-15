@@ -22,6 +22,7 @@ public class SFXPlayer : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
+        SetVolume(PlayerPrefs.GetFloat("SfxVolume", 1f));
     }
 
     public void PlayJump()
@@ -61,6 +62,12 @@ public class SFXPlayer : MonoBehaviour
 
         Play(victoryClip);
         return victoryClip.length;
+    }
+
+    public void SetVolume(float volume)
+    {
+        audioSource.volume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("SfxVolume", audioSource.volume);
     }
 
     public void Play(AudioClip clip)
